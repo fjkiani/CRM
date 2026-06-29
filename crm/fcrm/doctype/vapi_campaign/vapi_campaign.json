@@ -1,0 +1,135 @@
+{
+    "actions": [],
+    "autoname": "format:CMP-{YYYY}-{MM}-{#####}",
+    "creation": "2024-02-08 14:00:00.000000",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "campaign_name",
+        "status",
+        "vapi_assistant_id",
+        "phone_number_id",
+        "column_break_1",
+        "daily_budget",
+        "max_concurrent_calls",
+        "total_calls_made",
+        "total_spend",
+        "section_break_1",
+        "target_list_filter",
+        "script_override",
+        "campaign_logs_tab",
+        "logs"
+    ],
+    "fields": [
+        {
+            "fieldname": "campaign_name",
+            "fieldtype": "Data",
+            "label": "Campaign Name",
+            "reqd": 1
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Draft\nActive\nPaused\nCompleted",
+            "default": "Draft",
+            "reqd": 1
+        },
+        {
+            "fieldname": "vapi_assistant_id",
+            "fieldtype": "Data",
+            "label": "Vapi Assistant ID",
+            "reqd": 1
+        },
+        {
+            "fieldname": "phone_number_id",
+            "fieldtype": "Data",
+            "label": "Phone Number ID (Vapi)",
+            "reqd": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "daily_budget",
+            "fieldtype": "Currency",
+            "label": "Daily Budget ($)",
+            "default": "10.0"
+        },
+        {
+            "fieldname": "max_concurrent_calls",
+            "fieldtype": "Int",
+            "label": "Max Concurrent Calls",
+            "default": "5"
+        },
+        {
+            "fieldname": "total_calls_made",
+            "fieldtype": "Int",
+            "label": "Total Calls Made",
+            "read_only": 1,
+            "default": "0"
+        },
+        {
+            "fieldname": "total_spend",
+            "fieldtype": "Currency",
+            "label": "Total Spend ($)",
+            "read_only": 1,
+            "default": "0.0"
+        },
+        {
+            "fieldname": "section_break_1",
+            "fieldtype": "Section Break",
+            "label": "Targeting & Script"
+        },
+        {
+            "fieldname": "target_list_filter",
+            "fieldtype": "Code",
+            "label": "Target Filter (Python Dict)",
+            "description": "e.g. {'status': 'New', 'country': 'United States'}",
+            "options": "Python"
+        },
+        {
+            "fieldname": "script_override",
+            "fieldtype": "Small Text",
+            "label": "System Prompt Override"
+        },
+        {
+            "fieldname": "campaign_logs_tab",
+            "fieldtype": "Tab Break",
+            "label": "Logs"
+        },
+        {
+            "fieldname": "logs",
+            "fieldtype": "Table",
+            "label": "Call Logs",
+            "options": "Vapi Call Log"
+        }
+    ],
+    "index_web_pages_for_search": 1,
+    "is_submittable": 0,
+    "links": [],
+    "modified": "2024-02-08 14:00:00.000000",
+    "modified_by": "Administrator",
+    "module": "FCRM",
+    "name": "Vapi Campaign",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "export": 1,
+            "print": 1,
+            "read": 1,
+            "report": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
+}

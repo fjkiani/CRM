@@ -1,0 +1,117 @@
+{
+    "doctype": "DocType",
+    "name": "LeadGen Job",
+    "module": "CRM",
+    "custom": 1,
+    "fields": [
+        {
+            "fieldname": "job_type",
+            "fieldtype": "Select",
+            "label": "Job Type",
+            "options": "ClinicalTrials\nNIH Reporter\nASCO Abstracts\nConsolidate",
+            "reqd": 1
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Queued\nRunning\nCompleted\nFailed\nCancelled",
+            "default": "Queued",
+            "reqd": 1
+        },
+        {
+            "fieldname": "params",
+            "fieldtype": "JSON",
+            "label": "Parameters",
+            "reqd": 1
+        },
+        {
+            "fieldname": "started_at",
+            "fieldtype": "Datetime",
+            "label": "Started At"
+        },
+        {
+            "fieldname": "ended_at",
+            "fieldtype": "Datetime",
+            "label": "Ended At"
+        },
+        {
+            "fieldname": "log",
+            "fieldtype": "Long Text",
+            "label": "Log"
+        },
+        {
+            "fieldname": "result_file",
+            "fieldtype": "Attach",
+            "label": "Result File"
+        },
+        {
+            "fieldname": "bookmark",
+            "fieldtype": "Data",
+            "label": "Bookmark",
+            "description": "Pagination bookmark for resumable jobs"
+        },
+        {
+            "fieldname": "progress",
+            "fieldtype": "Percent",
+            "label": "Progress",
+            "default": 0
+        },
+        {
+            "fieldname": "records_processed",
+            "fieldtype": "Int",
+            "label": "Records Processed",
+            "default": 0
+        },
+        {
+            "fieldname": "total_records",
+            "fieldtype": "Int",
+            "label": "Total Records",
+            "default": 0
+        }
+    ],
+    "permissions": [
+        {
+            "role": "Sales User",
+            "permlevel": 0,
+            "if_owner": 1,
+            "read": 1,
+            "write": 0,
+            "create": 0,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        },
+        {
+            "role": "System Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "indexes": [
+        {
+            "fields": [
+                "status",
+                "job_type"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "started_at"
+            ],
+            "unique": 0
+        }
+    ]
+}

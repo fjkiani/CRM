@@ -1,0 +1,206 @@
+{
+    "doctype": "DocType",
+    "name": "Lead Prospect",
+    "module": "CRM",
+    "custom": 1,
+    "fields": [
+        {
+            "fieldname": "pi_name",
+            "fieldtype": "Data",
+            "label": "PI Name",
+            "reqd": 1
+        },
+        {
+            "fieldname": "pi_email",
+            "fieldtype": "Data",
+            "label": "PI Email",
+            "reqd": 1
+        },
+        {
+            "fieldname": "phone",
+            "fieldtype": "Data",
+            "label": "Phone"
+        },
+        {
+            "fieldname": "institution",
+            "fieldtype": "Data",
+            "label": "Institution",
+            "reqd": 1
+        },
+        {
+            "fieldname": "source",
+            "fieldtype": "Select",
+            "label": "Source",
+            "options": "ClinicalTrials\nNIH Reporter\nASCO Abstracts\nManual\nNyx Pipeline",
+            "reqd": 1
+        },
+        {
+            "fieldname": "source_ref_id",
+            "fieldtype": "Data",
+            "label": "Source Reference ID",
+            "description": "NCT ID, Grant ID, or Abstract ID"
+        },
+        {
+            "fieldname": "cancer_type",
+            "fieldtype": "Data",
+            "label": "Cancer Type",
+            "reqd": 1
+        },
+        {
+            "fieldname": "endpoint_summary",
+            "fieldtype": "Long Text",
+            "label": "Endpoint Summary"
+        },
+        {
+            "fieldname": "funding_total",
+            "fieldtype": "Currency",
+            "label": "Funding Total",
+            "options": "USD"
+        },
+        {
+            "fieldname": "h_index",
+            "fieldtype": "Int",
+            "label": "H-Index"
+        },
+        {
+            "fieldname": "recent_papers",
+            "fieldtype": "Long Text",
+            "label": "Recent Papers",
+            "description": "Comma-separated list of recent publications"
+        },
+        {
+            "fieldname": "lead_score",
+            "fieldtype": "Int",
+            "label": "Lead Score",
+            "default": 0,
+            "read_only": 1
+        },
+        {
+            "fieldname": "tier",
+            "fieldtype": "Select",
+            "label": "Tier",
+            "options": "Tier 1\nTier 2\nTier 3",
+            "default": "Tier 3",
+            "read_only": 1
+        },
+        {
+            "fieldname": "raw",
+            "fieldtype": "JSON",
+            "label": "Raw Source Data",
+            "permlevel": 1,
+            "read_only": 1
+        },
+        {
+            "fieldname": "linked_lead",
+            "fieldtype": "Link",
+            "label": "Linked CRM Lead",
+            "options": "CRM Lead"
+        },
+        {
+            "fieldname": "linked_contact",
+            "fieldtype": "Link",
+            "label": "Linked Contact",
+            "options": "Contact"
+        },
+        {
+            "fieldname": "linked_organization",
+            "fieldtype": "Link",
+            "label": "Linked Organization",
+            "options": "CRM Organization"
+        },
+        {
+            "fieldname": "outreach_status",
+            "fieldtype": "Select",
+            "label": "Outreach Status",
+            "options": "Not Started\nEmail Sent\nReplied\nMeeting Scheduled\nClosed",
+            "default": "Not Started"
+        },
+        {
+            "fieldname": "last_email_sent",
+            "fieldtype": "Datetime",
+            "label": "Last Email Sent"
+        },
+        {
+            "fieldname": "last_reply_received",
+            "fieldtype": "Datetime",
+            "label": "Last Reply Received"
+        },
+        {
+            "fieldname": "notes",
+            "fieldtype": "Long Text",
+            "label": "Notes"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "Sales User",
+            "permlevel": 0,
+            "if_owner": 1,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        },
+        {
+            "role": "Sales User",
+            "permlevel": 1,
+            "if_owner": 1,
+            "read": 0,
+            "write": 0,
+            "create": 0,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 1,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 0,
+            "delete": 0
+        }
+    ],
+    "indexes": [
+        {
+            "fields": [
+                "pi_email"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "institution"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "tier",
+                "lead_score"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "source",
+                "source_ref_id"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "outreach_status"
+            ],
+            "unique": 0
+        }
+    ]
+}

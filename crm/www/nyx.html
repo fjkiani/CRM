@@ -1,0 +1,535 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="container-fluid" style="padding: 0; margin: 0;">
+    <div style="display: flex; flex-direction: column; height: calc(100vh - 60px);">
+        <!-- Header Bar -->
+        <div style="
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 16px 24px; 
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); 
+            border-bottom: 1px solid rgba(124, 58, 237, 0.3);
+        ">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div
+                    style="width: 36px; height: 36px; background: linear-gradient(135deg, #4f46e5, #7c3aed); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 18px; color: #f8fafc;">Nyx Command Center</div>
+                    <div style="font-size: 12px; color: #94a3b8;">
+                        <span id="nyx-status-dot"
+                            style="display: inline-block; width: 7px; height: 7px; background: #10b981; border-radius: 50%; margin-right: 5px;"></span>
+                        <span id="nyx-status-text">Pipeline Ready — 5 Agents Armed</span>
+                    </div>
+                </div>
+            </div>
+            <a class="btn btn-sm" href="/"
+                style="background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-size: 13px; padding: 6px 14px; text-decoration: none;">←
+                CRM</a>
+        </div>
+
+        <!-- Chat Area -->
+        <div id="nyx-messages"
+            style="flex: 1; overflow-y: auto; padding: 24px; background: #0f172a; display: flex; flex-direction: column; gap: 16px;">
+            <!-- Welcome -->
+            <div class="nyx-msg nyx-msg-system">
+                <div
+                    style="font-weight: 700; font-size: 16px; margin-bottom: 8px; background: linear-gradient(90deg, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    🔱 Autonomous Outreach Pipeline
+                </div>
+                <div style="color: #94a3b8;">
+                    <strong style="color: #e2e8f0;">5 specialized agents chain automatically:</strong><br>
+                    <code class="nyx-tag">1. RESEARCH</code> Tavily + Apollo (parallel)<br>
+                    <code class="nyx-tag">2. DISTILL</code> Citation Combiner → 3 citable signals<br>
+                    <code class="nyx-tag">3. SCORE</code> Kill Score → auto-select framework<br>
+                    <code class="nyx-tag">4. WRITE</code> Two-pass (think → write)<br>
+                    <code class="nyx-tag">5. REVIEW</code> Quality gate + retry loop<br><br>
+                    <strong style="color: #e2e8f0;">Type a prospect:</strong> <em>"Peter McManus at 3EDGE"</em><br>
+                    Or a company: <em>"Bristol Myers Squibb"</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div style="padding: 20px 24px; background: #1e1b4b; border-top: 1px solid rgba(124, 58, 237, 0.2);">
+            <div style="position: relative; max-width: 900px; margin: 0 auto;">
+                <input type="text" id="nyx-input"
+                    placeholder="Enter prospect name and company — e.g. 'John Smith at Citadel'" style="
+                    width: 100%; padding: 16px 20px; padding-right: 56px;
+                    background: rgba(255,255,255,0.06); border: 1px solid rgba(124, 58, 237, 0.3);
+                    border-radius: 14px; outline: none;
+                    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+                    font-size: 15px; color: #f1f5f9; transition: all 0.2s; box-sizing: border-box;
+                ">
+                <div style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #7c3aed; font-size: 22px; cursor: pointer; font-weight: bold;"
+                    id="nyx-send">⏎</div>
+            </div>
+            <div style="text-align: center; margin-top: 8px; font-size: 11px; color: #475569;">
+                Pipeline: Research → Distill → Score → Write → Review • Powered by Cohere + Apollo + Tavily
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .main-section,
+    .page-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+    }
+
+    .web-footer,
+    footer,
+    .page-header {
+        display: none !important;
+    }
+
+    @keyframes nyx-typing {
+        0% {
+            opacity: 0.3;
+        }
+
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0.3;
+        }
+    }
+
+    @keyframes nyx-pulse {
+        0% {
+            opacity: 0.6;
+        }
+
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0.6;
+        }
+    }
+
+    .nyx-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #818cf8;
+        margin: 0 3px;
+        animation: nyx-typing 1.4s infinite;
+    }
+
+    .nyx-dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .nyx-dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .nyx-msg {
+        max-width: 85%;
+        padding: 16px 20px;
+        font-size: 14px;
+        line-height: 1.7;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    .nyx-msg-user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        border-radius: 16px 16px 4px 16px;
+    }
+
+    .nyx-msg-system {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px 16px 16px 4px;
+    }
+
+    .nyx-tag {
+        background: rgba(124, 58, 237, 0.2);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #c4b5fd;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .nyx-node {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        margin: 4px 0;
+        border-left: 3px solid;
+    }
+
+    .nyx-node-running {
+        border-color: #f59e0b;
+        animation: nyx-pulse 1.5s infinite;
+    }
+
+    .nyx-node-done {
+        border-color: #10b981;
+    }
+
+    .nyx-code {
+        background: #111827;
+        color: #4ade80;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        margin: 8px 0;
+        white-space: pre-wrap;
+        border: 1px solid rgba(74, 222, 128, 0.1);
+    }
+
+    .nyx-email-card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(124, 58, 237, 0.2);
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 8px;
+    }
+
+    .nyx-email-subject {
+        font-weight: 700;
+        font-size: 15px;
+        color: #c4b5fd;
+        margin-bottom: 8px;
+    }
+
+    .nyx-email-body {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #e2e8f0;
+    }
+
+    .nyx-email-ps {
+        font-size: 13px;
+        color: #94a3b8;
+        font-style: italic;
+        margin-top: 8px;
+    }
+
+    #nyx-input:focus {
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+
+    #nyx-input::placeholder {
+        color: #64748b;
+    }
+
+    #nyx-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #nyx-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #nyx-messages::-webkit-scrollbar-thumb {
+        background: rgba(124, 58, 237, 0.3);
+        border-radius: 3px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const messagesEl = document.getElementById('nyx-messages');
+        const inputEl = document.getElementById('nyx-input');
+        const sendBtn = document.getElementById('nyx-send');
+        const statusText = document.getElementById('nyx-status-text');
+        const statusDot = document.getElementById('nyx-status-dot');
+        const EAIA = 'http://localhost:8001';
+
+        function addMsg(cls, html) {
+            const msg = document.createElement('div');
+            msg.className = `nyx-msg ${cls}`;
+            msg.innerHTML = html;
+            messagesEl.appendChild(msg);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+            return msg;
+        }
+
+        function parseInput(text) {
+            // Try to extract name + company from natural language
+            // Patterns: "Name at Company", "Name, Company", "Research Company", just "Company"
+            let name = '', company = '';
+
+            // Remove noise words
+            let clean = text.replace(/^(research|find|look up|search|analyze|draft|email|write|score|pipeline)\s+/i, '').trim();
+            clean = clean.replace(/,?\s*(distill|signals?|find|decision makers?|and why|write.*email|draft.*email|challenger|pas|aida).*/i, '').trim();
+
+            if (clean.match(/(.+?)\s+(?:at|@|from)\s+(.+)/i)) {
+                const m = clean.match(/(.+?)\s+(?:at|@|from)\s+(.+)/i);
+                name = m[1].trim();
+                company = m[2].trim();
+            } else if (clean.includes(',')) {
+                const parts = clean.split(',');
+                name = parts[0].trim();
+                company = parts[1].trim();
+            } else {
+                // Just a company name — we'll search without a specific person
+                company = clean;
+                name = 'Decision Maker';
+            }
+            return { name, company };
+        }
+
+        function nodeIcon(name) {
+            const icons = { research: '🔍', distill: '🔬', score: '📊', write: '✍️', review: '✅', sync: '💾', pipeline: '🚀' };
+            return icons[name] || '⚡';
+        }
+
+        async function runPipeline(text) {
+            if (!text.trim()) return;
+            addMsg('nyx-msg-user', text);
+            inputEl.value = '';
+            inputEl.disabled = true;
+
+            const { name, company } = parseInput(text);
+            statusDot.style.background = '#f59e0b';
+            statusText.textContent = `Running pipeline: ${name} @ ${company}`;
+
+            // Progress container
+            const progress = addMsg('nyx-msg-system', '');
+            progress.innerHTML = `<div style="font-weight: 700; color: #c4b5fd; margin-bottom: 8px;">🚀 Pipeline: ${name} @ ${company}</div><div id="nyx-nodes"></div>`;
+            const nodesEl = progress.querySelector('#nyx-nodes');
+
+            // Track node completion
+            function updateNode(icon, label, detail, status, nodeId) {
+                const cls = status === 'done' ? 'nyx-node-done' : 'nyx-node-running';
+
+                let node = nodeId ? nodesEl.querySelector(`[data-node="${nodeId}"]`) : null;
+                if (!node) {
+                    node = document.createElement('div');
+                    node.className = `nyx-node ${cls}`;
+                    if (nodeId) node.dataset.node = nodeId;
+                    node.innerHTML = `<span style="font-size: 18px;">${icon}</span><div style="flex:1"><strong style="color: #e2e8f0;">${label}</strong><div class="nyx-detail" style="font-size: 13px; color: #94a3b8; margin-top: 2px; font-family: 'JetBrains Mono', monospace;">${detail}</div></div>`;
+                    nodesEl.appendChild(node);
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                } else {
+                    node.className = `nyx-node ${cls}`;
+                    node.querySelector('.nyx-detail').innerHTML = detail;
+                }
+            }
+
+            try {
+                const resp = await fetch(`${EAIA}/pipeline`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prospect_name: name, company_name: company, send_email: false })
+                });
+
+                if (!resp.ok) throw new Error(`Server ${resp.status}`);
+
+                const reader = resp.body.getReader();
+                const dec = new TextDecoder();
+                let finalData = null;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    for (const line of dec.decode(value).split('\n')) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const evt = JSON.parse(line.slice(6));
+
+                            if (evt.event === 'pipeline-start') {
+                                updateNode('🚀', 'PIPELINE STARTED', `${evt.prospect} @ ${evt.company}`, 'done', 'pipeline');
+                            }
+                            else if (evt.event === 'node-thought') {
+                                const d = evt.data;
+                                updateNode(nodeIcon(d.node), d.node.toUpperCase(), `<span style="color:#f59e0b">▶ ${d.message}</span>`, 'running', d.node);
+                            }
+                            else if (evt.event === 'node-complete') {
+                                const d = evt.data;
+                                if (d.node === 'research') {
+                                    updateNode('🔍', 'RESEARCH', `Tavily: ${d.tavily_results || '?'} results, Apollo: ${d.apollo_found ? '✅ Match' : '❌ No match'}`, 'done', 'research');
+                                } else if (d.node === 'distill') {
+                                    const s = d.signals || {};
+                                    updateNode('🔬', 'DISTILL', `${s.specific_number || '—'} · ${s.strategic_detail || '—'}`, 'done', 'distill');
+                                } else if (d.node === 'score') {
+                                    updateNode('📊', 'SCORE', `${d.score}/100 · ${(d.framework || '').toUpperCase()} framework`, 'done', 'score');
+                                } else if (d.node === 'write') {
+                                    const subj = (d.email && d.email.subject) ? d.email.subject : 'Draft ready';
+                                    updateNode('✍️', 'WRITE', subj, 'done', 'write');
+                                    // ── Show email card immediately on write-complete ──
+                                    const em = d.email || {};
+                                    const ap = (finalData && finalData.apollo_data) || {};
+                                    const emailCardHtml = `
+                                        <div style="font-weight: 700; color: #c4b5fd; margin: 14px 0 8px;">✉️ Email Draft — Review Before Sending</div>
+                                        ${ap.email ? `<div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">To: <strong style="color:#e2e8f0">${ap.email}</strong> · ${ap.title || ''}</div>` : '<div style="font-size:12px;color:#f59e0b;margin-bottom:8px;">⚠️ No email found via Apollo — you can enter one below</div>'}
+                                        <div class="nyx-email-card">
+                                            <div class="nyx-email-subject">${em.subject || '—'}</div>
+                                            <div class="nyx-email-body">${(em.body || '').replace(/\n/g, '<br>')}</div>
+                                            ${em.ps ? `<div class="nyx-email-ps">PS: ${em.ps}</div>` : ''}
+                                        </div>
+                                        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                            <input id="email-override" placeholder="Override To: email (optional)" style="background:#1e293b; border:1px solid #334155; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:12px; width:220px;" />
+                                            <button id="btn-approve-send" onclick="approveSend()" style="background: linear-gradient(135deg,#10b981,#059669); border:none; color:white; padding:8px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:700;">✅ Approve & Send</button>
+                                            <button onclick="skipSend()" style="background:#1e293b; border:1px solid #334155; color:#94a3b8; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:12px;">Skip →</button>
+                                            <span id="send-status" style="font-size:12px; color:#94a3b8;"></span>
+                                        </div>`;
+                                    addMsg('nyx-msg-system', emailCardHtml);
+                                    window.__pendingEmail = d.email;
+                                } else if (d.node === 'review') {
+                                    updateNode(d.result === 'pass' ? '✅' : '🔄', 'REVIEW', d.feedback || '', 'done', 'review');
+                                } else if (d.node === 'pipeline') {
+                                    updateNode('🚀', d.status.toUpperCase(), d.message || '', d.status === 'done' ? 'done' : 'running', 'pipeline');
+                                } else if (d.node === 'sync') {
+                                    const crmId = d.crm_prospect_id || '';
+                                    const crmLink = crmId ? ` · <a href="/app/lead-prospect/${crmId}" target="_blank" style="color:#818cf8;">View in CRM →</a>` : '';
+                                    updateNode('💾', 'CRM SYNC', d.crm_synced ? `✅ Saved${crmLink}` : '❌ Sync failed', 'done', 'sync');
+                                } else if (d.node === 'send') {
+                                    updateNode('📧', 'EMAIL', d.email_sent ? '✅ Sent' : `⚠️ ${d.email_error || 'Skipped'}`, 'done', 'send');
+                                }
+                            }
+                            else if (evt.event === 'pipeline-complete') {
+                                finalData = evt.data;
+                            }
+                        } catch (e) { }
+                    }
+                }
+
+                // Final footer card (call button + meta)
+                if (finalData) {
+                    const metaHtml = `
+                    <div style="margin-top: 10px; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b; padding-top: 10px;">
+                        Score: ${finalData.score}/100 · Framework: ${(finalData.framework || '').toUpperCase()} · Review: ${finalData.review_result === 'pass' ? '✅' : '❌'}
+                        ${finalData.crm_synced ? ` · <span style="color: #10b981">💾 CRM Synced</span>` : ' · <span style="color: #ef4444">❌ Not synced</span>'}
+                        ${finalData.email_sent ? ` · <span style="color: #3b82f6">📧 Email Sent</span>` : ''}
+                    </div>
+                    <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button onclick="callProspect()" id="call-now-btn" style="background: linear-gradient(135deg, #10b981, #059669); border: none; color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">📞 Call Now</button>
+                        <a href="/crm/nyx-dashboard" style="background:#1e293b; border:1px solid #334155; color:#94a3b8; padding:8px 16px; border-radius:8px; font-size:13px; text-decoration:none;">📊 Pipeline Dashboard</a>
+                        <span id="call-status" style="font-size: 12px; color: #94a3b8; line-height: 32px;"></span>
+                    </div>`;
+                    addMsg('nyx-msg-system', metaHtml);
+                    window.__lastPipeline = finalData;
+                }
+
+                statusDot.style.background = '#10b981';
+                statusText.textContent = 'Pipeline Complete ✅';
+
+            } catch (e) {
+                addMsg('nyx-msg-system', `❌ <strong>Connection Failed</strong>: ${e.message}<br><br>Run: <code class="nyx-tag">cd assistant/executive-ai-assistant-main && python3 -m eaia.server</code>`);
+                statusDot.style.background = '#ef4444';
+                statusText.textContent = 'Server Unreachable';
+            }
+
+            inputEl.disabled = false;
+            inputEl.focus();
+        }
+
+        async function callProspect() {
+            const data = window.__lastPipeline;
+            if (!data) { alert('No pipeline data. Run a pipeline first.'); return; }
+
+            const btn = document.getElementById('call-now-btn');
+            const status = document.getElementById('call-status');
+            btn.disabled = true;
+            btn.textContent = '📞 Dialing...';
+            status.textContent = 'Calling...';
+
+            try {
+                const resp = await fetch('http://127.0.0.1:8001/call', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone_number: '+13476842656',
+                        prospect_name: data.prospect_name || '',
+                        company_name: data.company_name || '',
+                        crm_prospect_id: data.crm_prospect_id || '',
+                        pipeline_context: data
+                    })
+                });
+                const result = await resp.json();
+                if (result.status === 'call_initiated') {
+                    btn.textContent = '✅ Call Placed';
+                    btn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+                    status.textContent = `📞 Call ID: ${result.call_id || '—'}`;
+                    status.style.color = '#10b981';
+                } else {
+                    btn.textContent = '❌ Failed';
+                    status.textContent = result.error || 'Unknown error';
+                    status.style.color = '#ef4444';
+                }
+            } catch (e) {
+                btn.textContent = '❌ Error';
+                status.textContent = e.message;
+                status.style.color = '#ef4444';
+            }
+            setTimeout(() => { btn.disabled = false; btn.textContent = '📞 Call Now'; btn.style.background = 'linear-gradient(135deg, #10b981, #059669)'; }, 8000);
+        }
+
+        async function approveSend() {
+            const btn = document.getElementById('btn-approve-send');
+            const statusEl = document.getElementById('send-status');
+            const overrideEmail = document.getElementById('email-override')?.value?.trim();
+            const email = window.__pendingEmail;
+            const pipeline = window.__lastPipeline;
+            if (!email) { statusEl.textContent = '⚠️ No email draft yet — wait for write node'; return; }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Sending...';
+            statusEl.textContent = '';
+
+            try {
+                const resp = await fetch('http://127.0.0.1:8001/send-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        to_email: overrideEmail || (pipeline?.apollo_data?.email) || '',
+                        subject: email.subject || '',
+                        body: (email.body || '') + (email.ps ? `\n\nPS: ${email.ps}` : ''),
+                        crm_prospect_id: pipeline?.crm_prospect_id || ''
+                    })
+                });
+                const result = await resp.json();
+                if (result.sent) {
+                    btn.textContent = '✅ Sent!';
+                    btn.style.background = 'linear-gradient(135deg,#6366f1,#a855f7)';
+                    statusEl.innerHTML = `<span style="color:#10b981">📧 Delivered to ${result.to || overrideEmail}</span>`;
+                } else {
+                    btn.textContent = '❌ Failed';
+                    btn.disabled = false;
+                    statusEl.innerHTML = `<span style="color:#ef4444">${result.error || 'Send failed'}</span>`;
+                }
+            } catch (e) {
+                btn.textContent = '❌ Error';
+                btn.disabled = false;
+                statusEl.innerHTML = `<span style="color:#ef4444">${e.message}</span>`;
+            }
+        }
+
+        function skipSend() {
+            const btn = document.getElementById('btn-approve-send');
+            const statusEl = document.getElementById('send-status');
+            if (btn) { btn.disabled = true; btn.textContent = 'Skipped'; btn.style.opacity = '0.5'; }
+            if (statusEl) statusEl.textContent = '→ Email skipped';
+        }
+
+
+        inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') runPipeline(inputEl.value); });
+        sendBtn.addEventListener('click', () => runPipeline(inputEl.value));
+        inputEl.focus();
+    });
+</script>
+{% endblock %}
