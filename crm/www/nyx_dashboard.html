@@ -1,0 +1,28 @@
+{% extends "templates/web.html" %}
+
+{% block title %}Nyx Pipeline Dashboard{% endblock %}
+
+{% block head_include %}
+<meta name="description" content="Nyx Intelligence — pipeline run history and outreach sequence dashboard">
+<style>
+    body {
+        background: #0f172a !important;
+    }
+
+    .web-sidebar,
+    .navbar,
+    footer {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div id="nyx-pipeline-app" style="min-height:100vh;"></div>
+<script>
+    // Mount Vue SPA route at /crm/nyx-dashboard
+    window.addEventListener('DOMContentLoaded', function () {
+        window.location.replace('/crm/nyx-dashboard');
+    });
+</script>
+{% endblock %}

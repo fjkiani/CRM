@@ -1,0 +1,114 @@
+{
+    "doctype": "DocType",
+    "name": "Lead Prospect Match",
+    "module": "CRM",
+    "custom": 1,
+    "fields": [
+        {
+            "fieldname": "prospect",
+            "fieldtype": "Link",
+            "label": "Prospect",
+            "options": "Lead Prospect",
+            "reqd": 1
+        },
+        {
+            "fieldname": "matched_doctype",
+            "fieldtype": "Select",
+            "label": "Matched DocType",
+            "options": "Contact\nCRM Lead\nCRM Organization",
+            "reqd": 1
+        },
+        {
+            "fieldname": "matched_name",
+            "fieldtype": "Dynamic Link",
+            "label": "Matched Record",
+            "options": "matched_doctype",
+            "reqd": 1
+        },
+        {
+            "fieldname": "confidence",
+            "fieldtype": "Percent",
+            "label": "Confidence",
+            "default": 0,
+            "reqd": 1
+        },
+        {
+            "fieldname": "strategy",
+            "fieldtype": "Select",
+            "label": "Matching Strategy",
+            "options": "Email Match\nName + Institution\nDomain Match\nManual",
+            "reqd": 1
+        },
+        {
+            "fieldname": "match_details",
+            "fieldtype": "JSON",
+            "label": "Match Details",
+            "description": "Detailed matching information"
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Pending Review\nApproved\nRejected\nAuto-Matched",
+            "default": "Pending Review"
+        },
+        {
+            "fieldname": "reviewed_by",
+            "fieldtype": "Link",
+            "label": "Reviewed By",
+            "options": "User"
+        },
+        {
+            "fieldname": "reviewed_at",
+            "fieldtype": "Datetime",
+            "label": "Reviewed At"
+        },
+        {
+            "fieldname": "notes",
+            "fieldtype": "Long Text",
+            "label": "Review Notes"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "Sales User",
+            "permlevel": 0,
+            "if_owner": 1,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "indexes": [
+        {
+            "fields": [
+                "prospect"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "matched_doctype",
+                "matched_name"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "status",
+                "confidence"
+            ],
+            "unique": 0
+        }
+    ]
+}

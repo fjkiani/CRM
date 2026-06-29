@@ -1,0 +1,106 @@
+{
+    "doctype": "DocType",
+    "name": "Outreach Step",
+    "module": "CRM",
+    "custom": 1,
+    "fields": [
+        {
+            "fieldname": "sequence",
+            "fieldtype": "Link",
+            "label": "Sequence",
+            "options": "Outreach Sequence",
+            "reqd": 1
+        },
+        {
+            "fieldname": "step_name",
+            "fieldtype": "Data",
+            "label": "Step Name",
+            "reqd": 1
+        },
+        {
+            "fieldname": "step_order",
+            "fieldtype": "Int",
+            "label": "Step Order",
+            "reqd": 1
+        },
+        {
+            "fieldname": "offset_days",
+            "fieldtype": "Int",
+            "label": "Offset Days",
+            "default": 0,
+            "description": "Days after previous step"
+        },
+        {
+            "fieldname": "template_type",
+            "fieldtype": "Select",
+            "label": "Template Type",
+            "options": "Tier1\nTier2\nTier3\nFollow-up\nBreakup",
+            "reqd": 1
+        },
+        {
+            "fieldname": "subject_template",
+            "fieldtype": "Long Text",
+            "label": "Subject Template",
+            "reqd": 1
+        },
+        {
+            "fieldname": "body_template",
+            "fieldtype": "Long Text",
+            "label": "Body Template",
+            "reqd": 1
+        },
+        {
+            "fieldname": "conditions",
+            "fieldtype": "JSON",
+            "label": "Conditions",
+            "description": "JSON conditions for step execution"
+        },
+        {
+            "fieldname": "active",
+            "fieldtype": "Check",
+            "label": "Active",
+            "default": 1
+        },
+        {
+            "fieldname": "max_retries",
+            "fieldtype": "Int",
+            "label": "Max Retries",
+            "default": 3
+        },
+        {
+            "fieldname": "retry_delay_hours",
+            "fieldtype": "Int",
+            "label": "Retry Delay Hours",
+            "default": 24
+        }
+    ],
+    "permissions": [
+        {
+            "role": "Sales User",
+            "permlevel": 0,
+            "if_owner": 1,
+            "read": 1,
+            "write": 0,
+            "create": 0,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "indexes": [
+        {
+            "fields": [
+                "sequence",
+                "step_order"
+            ],
+            "unique": 0
+        }
+    ]
+}

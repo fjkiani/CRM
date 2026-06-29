@@ -1,0 +1,145 @@
+{
+    "doctype": "DocType",
+    "name": "Outreach Sequence Instance",
+    "module": "CRM",
+    "custom": 1,
+    "fields": [
+        {
+            "fieldname": "sequence",
+            "fieldtype": "Link",
+            "label": "Sequence",
+            "options": "Outreach Sequence",
+            "reqd": 1
+        },
+        {
+            "fieldname": "prospect",
+            "fieldtype": "Link",
+            "label": "Prospect",
+            "options": "Lead Prospect",
+            "reqd": 1
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Active\nPaused\nCompleted\nCancelled",
+            "default": "Active",
+            "reqd": 1
+        },
+        {
+            "fieldname": "start_date",
+            "fieldtype": "Date",
+            "label": "Start Date",
+            "reqd": 1
+        },
+        {
+            "fieldname": "current_step",
+            "fieldtype": "Int",
+            "label": "Current Step",
+            "default": 1
+        },
+        {
+            "fieldname": "last_step_executed",
+            "fieldtype": "Datetime",
+            "label": "Last Step Executed"
+        },
+        {
+            "fieldname": "next_step_scheduled",
+            "fieldtype": "Datetime",
+            "label": "Next Step Scheduled"
+        },
+        {
+            "fieldname": "total_steps",
+            "fieldtype": "Int",
+            "label": "Total Steps",
+            "default": 0
+        },
+        {
+            "fieldname": "completed_steps",
+            "fieldtype": "Int",
+            "label": "Completed Steps",
+            "default": 0
+        },
+        {
+            "fieldname": "response_received",
+            "fieldtype": "Check",
+            "label": "Response Received",
+            "default": 0
+        },
+        {
+            "fieldname": "response_date",
+            "fieldtype": "Datetime",
+            "label": "Response Date"
+        },
+        {
+            "fieldname": "meeting_scheduled",
+            "fieldtype": "Check",
+            "label": "Meeting Scheduled",
+            "default": 0
+        },
+        {
+            "fieldname": "meeting_date",
+            "fieldtype": "Datetime",
+            "label": "Meeting Date"
+        },
+        {
+            "fieldname": "notes",
+            "fieldtype": "Long Text",
+            "label": "Notes"
+        },
+        {
+            "fieldname": "unsubscribed",
+            "fieldtype": "Check",
+            "label": "Unsubscribed",
+            "default": 0
+        },
+        {
+            "fieldname": "unsubscribe_date",
+            "fieldtype": "Datetime",
+            "label": "Unsubscribe Date"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "Sales User",
+            "permlevel": 0,
+            "if_owner": 1,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 0
+        },
+        {
+            "role": "Sales Manager",
+            "permlevel": 0,
+            "if_owner": 0,
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "indexes": [
+        {
+            "fields": [
+                "sequence",
+                "prospect"
+            ],
+            "unique": 1
+        },
+        {
+            "fields": [
+                "status",
+                "next_step_scheduled"
+            ],
+            "unique": 0
+        },
+        {
+            "fields": [
+                "response_received",
+                "meeting_scheduled"
+            ],
+            "unique": 0
+        }
+    ]
+}
